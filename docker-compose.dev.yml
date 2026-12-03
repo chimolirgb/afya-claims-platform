@@ -1,0 +1,22 @@
+# Local development only: a PostgreSQL instance for running tests.
+# The production stack lives in docker-compose.yml (Task 5).
+# Host port defaults to 5435 to avoid clashing with other local databases.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: afya_claims
+      POSTGRES_USER: afya
+      POSTGRES_PASSWORD: afya_dev_only  # pragma: allowlist secret (throwaway, local only)
+    ports:
+      - "127.0.0.1:${DEV_DB_PORT:-5435}:5432"
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afya -d afya_claims"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata_dev:
