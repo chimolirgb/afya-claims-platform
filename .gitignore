@@ -1,0 +1,40 @@
+# --- Secrets & local environment: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*-key.json
+*credentials*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+staticfiles/
+
+# --- Terraform ---
+# .terraform.lock.hcl is deliberately NOT ignored: it pins provider versions
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+!*.tfvars.example
+
+# --- Ansible ---
+*.retry
+
+# --- Documents that must never be published (e.g. the confidential brief) ---
+*.pdf
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
