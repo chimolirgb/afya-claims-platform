@@ -1,23 +1,40 @@
 """Django settings for Afya Claims Hub.
 
-All environment-specific values come from environment variables (12-factor app).
-The defaults below exist only so a developer can run tests against the local
-docker-compose.dev.yml database. They are replaced by fail-fast, production-safe
-loading in Task 4 (config/env.py).
+Every environment-specific value comes from environment variables (12-factor).
+Defaults are safe for production: DEBUG is off unless explicitly enabled, and
+the app refuses to start without DJANGO_SECRET_KEY when DEBUG is off.
 """
 
-import os
 from pathlib import Path
+
+from config.env import env_bool, env_list, env_str
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# --- Security (hardened in Task 4: no default key when DEBUG is off) ---------
-SECRET_KEY = os.environ.get(
+# --- Core security ------------------------------------------------------------
+DEBUG = env_bool("DJANGO_DEBUG", default=False)
+SECRET_KEY = env_str(
     "DJANGO_SECRET_KEY",
-    "dev-only-insecure-key-do-not-use-in-production",  # pragma: allowlist secret
+    default="dev-only-insecure-key-do-not-use-in-production",  # pragma: allowlist secret
+    required=not DEBUG,
 )
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1")
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+# Browser-facing hardening (safe over plain HTTP).
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+
+# HTTPS-only settings: enabled only when TLS terminates at Nginx (DJANGO_HTTPS=true).
+# Without a domain/certificate the site is served over HTTP, so these stay off.
+if env_bool("DJANGO_HTTPS"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
 
 # --- Applications -------------------------------------------------------------
 INSTALLED_APPS = [
@@ -34,6 +51,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",  # must be first
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # right after SecurityMiddleware
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -63,15 +81,21 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # --- Database: PostgreSQL only (tests run on the same engine as production) ---
+# Host/port/name/user default to the local docker-compose.dev.yml database.
+# The password has no default outside DEBUG: production must supply it.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5435"),
-        "NAME": os.environ.get("POSTGRES_DB", "afya_claims"),
-        "USER": os.environ.get("POSTGRES_USER", "afya"),
-        # pragma: allowlist nextline secret
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "afya_dev_only"),
+        "HOST": env_str("POSTGRES_HOST", default="127.0.0.1"),
+        "PORT": env_str("POSTGRES_PORT", default="5435"),
+        "NAME": env_str("POSTGRES_DB", default="afya_claims"),
+        "USER": env_str("POSTGRES_USER", default="afya"),
+        "PASSWORD": env_str(
+            "POSTGRES_PASSWORD",
+            default="afya_dev_only",  # pragma: allowlist secret
+            required=not DEBUG,
+        ),
+        "CONN_MAX_AGE": 60,  # reuse connections instead of opening one per request
     }
 }
 
@@ -88,7 +112,25 @@ TIME_ZONE = "Africa/Nairobi"
 USE_I18N = True
 USE_TZ = True  # store UTC in the database, display in Africa/Nairobi
 
-# --- Static files: served under /app/ so Nginx can own "/" (Task 3) ----------
+# --- Static files: served by WhiteNoise under /app/ so Nginx can own "/" ------
 STATIC_URL = "/app/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Logging: everything to stdout, collected by Docker (12-factor) ----------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+    },
+    "root": {"handlers": ["console"], "level": env_str("DJANGO_LOG_LEVEL", default="INFO")},
+}
