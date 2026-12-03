@@ -1,0 +1,7 @@
+# Runtime dependencies (direct only). Regenerate the lock file with:
+#   pip-compile --generate-hashes --strip-extras -o requirements.txt requirements.in
+Django>=5.2,<5.3            # 5.2 LTS line: long-term security support
+psycopg[binary]>=3.2        # PostgreSQL driver; binary wheel bundles libpq
+gunicorn>=23                # production WSGI server
+whitenoise>=6.8             # serves static files from the app container
+django-prometheus>=2.3      # exposes /metrics for Prometheus
