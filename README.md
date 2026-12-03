@@ -24,7 +24,7 @@ _Sections are added as each part is delivered._
 - **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `build:`, `ci:`, `test:`).
 - **Pre-commit hooks** run on every commit: file hygiene, YAML validation, private-key and secret scanning (detect-secrets), Python lint/format (ruff). Install with `pre-commit install`.
 - **No secrets in Git.** Configuration comes from environment variables; `.env.example` lists them with placeholder values only.
-- **AI-assisted work is declared:** commits containing AI-drafted content carry an `Assisted-by: Claude (Anthropic)` trailer (`git log --grep "Assisted-by"`), and per-task usage is logged in [`docs/AI-USAGE.md`](docs/AI-USAGE.md).
+- **AI-assisted work is declared** per task in [`docs/AI-USAGE.md`](docs/AI-USAGE.md).
 
 ## Documentation
 
