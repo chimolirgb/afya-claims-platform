@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/user/Documents/Savanna/afya-claims-platform/app/.venv/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: config.settings (from ini)
+rootdir: /home/user/Documents/Savanna/afya-claims-platform/app
+configfile: pyproject.toml
+plugins: django-4.14.0
+collecting ... collected 11 items
+
+claims/tests/test_api.py::test_api_list_returns_claims PASSED            [  9%]
+claims/tests/test_api.py::test_api_filters_by_status PASSED              [ 18%]
+claims/tests/test_api.py::test_api_invalid_status_returns_400 PASSED     [ 27%]
+claims/tests/test_api.py::test_api_detail_returns_claim PASSED           [ 36%]
+claims/tests/test_api.py::test_api_detail_missing_returns_404 PASSED     [ 45%]
+claims/tests/test_models.py::test_claim_str_is_claim_number PASSED       [ 54%]
+claims/tests/test_models.py::test_amount_must_be_positive PASSED         [ 63%]
+claims/tests/test_models.py::test_claim_number_is_unique PASSED          [ 72%]
+claims/tests/test_models.py::test_facility_with_claims_cannot_be_deleted PASSED [ 81%]
+claims/tests/test_models.py::test_keph_level_outside_1_to_6_is_rejected_by_database PASSED [ 90%]
+claims/tests/test_views.py::test_claims_page_lists_claims PASSED         [100%]
+
+============================== 11 passed in 3.15s ==============================

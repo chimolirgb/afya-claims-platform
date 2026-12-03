@@ -1,0 +1,4 @@
+# Development and test tools. Constrained to the runtime pins so versions never disagree.
+-c requirements.txt
+pytest>=8
+pytest-django>=4.9
