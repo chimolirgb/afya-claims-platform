@@ -1,0 +1,28 @@
+## Containers
+SERVICE   STATUS                     PORTS
+db        Up 2 minutes (healthy)     5432/tcp
+migrate   Exited (0) 2 minutes ago
+web       Up 2 minutes (healthy)     127.0.0.1:8001->8000/tcp
+
+## GET /healthz
+{"status": "ok", "database": "ok"}
+## HEAD /healthz
+HTTP/1.1 200 OK
+## JSON API
+{"count": 0, "results": []}
+## Static files (DEBUG off)
+HTTP/1.1 200 OK
+## Process identity
+uid=10001(app) gid=10001(app) groups=10001(app)
+## Read-only filesystem
+touch: cannot touch '/srv/app/hacked': Read-only file system
+## DB published to host?
+:0
+## Image size
+afya-claims:local 181MB
+{"status": "error", "database": "unreachable"}  -> HTTP 503
+## Outage test AFTER CONN_HEALTH_CHECKS fix
+{"status": "error", "database": "unreachable"}  -> HTTP 503
+{"status": "ok", "database": "ok"}  -> HTTP 200
+{"status": "ok", "database": "ok"}  -> HTTP 200
+{"status": "ok", "database": "ok"}  -> HTTP 200
