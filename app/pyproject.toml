@@ -4,6 +4,14 @@
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["test_*.py"]
 addopts = "-ra --strict-markers"
+# Tests run with DEBUG off, like production; the key below exists only for tests.
+env = [
+    "DJANGO_DEBUG=false",
+    "DJANGO_SECRET_KEY=test-only-not-a-real-secret",  # pragma: allowlist secret
+    "POSTGRES_PASSWORD=afya_dev_only",  # pragma: allowlist secret
+]
+# Static files are collected at Docker build time, not before unit tests.
+filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.ruff]
 line-length = 100
