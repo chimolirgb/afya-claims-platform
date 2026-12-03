@@ -33,3 +33,31 @@ _Sections are added as each part is delivered._
 - Evidence (command output, screenshots): [`docs/evidence/`](docs/evidence/)
 - Design spec and implementation plans: [`docs/superpowers/`](docs/superpowers/)
 - Time log: [`docs/TIME-LOG.md`](docs/TIME-LOG.md)
+
+## Run locally with Docker
+
+Requirements: Docker with Compose v2.
+
+```bash
+cp .env.example .env
+# Replace the two placeholders with generated values:
+#   python3 -c 'import secrets; print(secrets.token_urlsafe(50))'
+docker compose up -d --build
+curl -s localhost:8001/healthz        # {"status": "ok", "database": "ok"}
+```
+
+| URL | What |
+|---|---|
+| `http://localhost:8001/app/` | Claims page |
+| `http://localhost:8001/app/api/claims/` | JSON API (`?status=submitted\|approved\|rejected`) |
+| `http://localhost:8001/app/admin/` | Admin (`docker compose exec web python manage.py createsuperuser`) |
+| `http://localhost:8001/healthz` | Health check (200 / 503) |
+
+## Run the tests
+
+```bash
+docker compose -f docker-compose.dev.yml up -d   # PostgreSQL on 127.0.0.1:5435
+cd app && python3 -m venv .venv && . .venv/bin/activate
+pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+pytest
+```

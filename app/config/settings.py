@@ -96,6 +96,7 @@ DATABASES = {
             required=not DEBUG,
         ),
         "CONN_MAX_AGE": 60,  # reuse connections instead of opening one per request
+        "CONN_HEALTH_CHECKS": True,  # check a reused connection is alive before using it
     }
 }
 

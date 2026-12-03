@@ -1,0 +1,10 @@
+# Allowlist: send only the application to the Docker build context.
+*
+!app/
+# ...and drop local and test-only files from it.
+app/.venv
+app/**/__pycache__
+app/.pytest_cache
+app/staticfiles
+app/**/tests
+app/requirements-dev.*
