@@ -1,0 +1,19 @@
+# Tool configuration for the Django app (dependencies live in requirements*.in).
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+# E/W/F: pycodestyle + pyflakes basics; I: import order; B: likely bugs;
+# UP: modern syntax; DJ: Django best practices; S: security (bandit rules)
+select = ["E", "W", "F", "I", "B", "UP", "DJ", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]  # plain `assert` is how pytest works
