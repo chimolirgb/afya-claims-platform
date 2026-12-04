@@ -1,0 +1,5 @@
+Engine 29.10.1
+Docker Compose version v5.8.1
+logging=json-file live-restore=true
+
+Hello from Docker!
