@@ -1,0 +1,18 @@
+#cloud-config
+# First-boot configuration for the local KVM VM. __SSH_KEY__ is filled in by create-vm.sh.
+hostname: afya-kvm
+users:
+  - name: devops
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"  # pragma: allowlist secret (sudo rule, not a credential)
+    lock_passwd: true            # no password login at all: SSH keys only
+    ssh_authorized_keys:
+      - __SSH_KEY__
+ssh_pwauth: false
+disable_root: true
+package_update: true
+packages:
+  - qemu-guest-agent             # lets the host query the VM's IP and shut it down cleanly
+runcmd:
+  - systemctl enable --now qemu-guest-agent

@@ -1,0 +1,34 @@
+## Host: VM definition
+Name:           afya-kvm
+State:          running
+CPU(s):         2
+Max memory:     2097152 KiB
+Autostart:      disable
+
+## Host: network
+ Name       MAC address          Protocol     Address
+-------------------------------------------------------------------------------
+ vnet0      52:54:00:1c:c2:bd    ipv4         192.168.122.207/24
+
+
+## Host: thin-provisioned copy-on-write disk
+qemu-img: Could not open '/var/lib/libvirt/images/afya-kvm.qcow2': Failed to get shared "write" lock
+Is another process using the image [/var/lib/libvirt/images/afya-kvm.qcow2]?
+
+## Guest (over SSH)
+ Static hostname: afya-kvm
+  Virtualization: kvm
+Operating System: Ubuntu 24.04.5 LTS
+2
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       351Mi       1.2Gi       1.1Mi       545Mi       1.6Gi
+NAME     SIZE TYPE
+vda       20G disk
+├─vda1    19G part
+├─vda14    4M part
+├─vda15  106M part
+└─vda16  913M part
+inactive
+
+## Password SSH is refused
+devops@192.168.122.207: Permission denied (publickey).
