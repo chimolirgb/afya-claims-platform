@@ -20,3 +20,11 @@ output "ssh_command" {
   description = "SSH through Identity-Aware Proxy (no public port 22 needed)."
   value       = "gcloud compute ssh ${google_compute_instance.web.name} --zone ${var.zone} --project ${var.project_id} --tunnel-through-iap"
 }
+
+output "assets_bucket" {
+  value = google_storage_bucket.assets.name
+}
+
+output "artifacts_bucket" {
+  value = google_storage_bucket.artifacts.name
+}
