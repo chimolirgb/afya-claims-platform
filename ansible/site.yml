@@ -3,5 +3,11 @@
 - name: Configure Afya Claims web servers
   hosts: web
   become: true
+  module_defaults:
+    ansible.builtin.apt:
+      # After boot, Ubuntu's unattended-upgrades can hold the dpkg lock for
+      # minutes. Wait for it (up to 10 min) instead of failing after 60 s.
+      lock_timeout: 600
   roles:
     - common
+    - docker
