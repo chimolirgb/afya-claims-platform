@@ -1,0 +1,62 @@
+#cloud-config
+# First-boot configuration only (runs once). Ongoing configuration is done by Ansible.
+
+package_update: true
+package_upgrade: true
+packages:
+  - nginx
+  - ufw
+
+write_files:
+  # Do not advertise the Nginx version in headers and error pages.
+  - path: /etc/nginx/conf.d/security.conf
+    permissions: "0644"
+    defer: true
+    content: |
+      server_tokens off;
+
+  # Custom landing page; placeholders are filled in by runcmd below.
+  - path: /var/www/html/index.html
+    permissions: "0644"
+    defer: true
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Afya Claims Hub</title>
+        <style>
+          body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #1f2937; }
+          h1 { margin-bottom: .25rem; }
+          .muted { color: #6b7280; }
+          dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+          dt { font-weight: 600; }
+        </style>
+      </head>
+      <body>
+        <h1>Afya Claims Hub</h1>
+        <p class="muted">Provider–payer health claims platform</p>
+        <p>This page is served by Nginx on a Google Compute Engine VM, provisioned with Terraform and configured on first boot by cloud-init.</p>
+        <dl>
+          <dt>Host</dt><dd>__HOSTNAME__</dd>
+          <dt>Zone</dt><dd>__ZONE__</dd>
+          <dt>Provisioned</dt><dd>__BOOTED__</dd>
+        </dl>
+        <p>Application: <a href="/app/">/app/</a></p>
+      </body>
+      </html>
+
+runcmd:
+  # Fill the landing page placeholders from the VM itself and its metadata server.
+  - |
+    ZONE="$(curl -sf -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/zone | awk -F/ '{print $NF}')"
+    sed -i "s|__HOSTNAME__|$(hostname)|; s|__ZONE__|${ZONE:-unknown}|; s|__BOOTED__|$(date -u +%Y-%m-%dT%H:%M:%SZ)|" /var/www/html/index.html
+  # Host firewall as a second layer behind the VPC firewall (defence in depth).
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw --force enable
+  - systemctl enable --now nginx
+  - systemctl reload nginx
