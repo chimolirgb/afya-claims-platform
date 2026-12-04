@@ -1,0 +1,7 @@
+---
+# Full server configuration. Safe to run repeatedly (idempotent).
+- name: Configure Afya Claims web servers
+  hosts: web
+  become: true
+  roles:
+    - common

@@ -1,0 +1,3 @@
+---
+# The local KVM VM is disposable: it may reboot whenever upgrades require it.
+common_reboot_allowed: true
