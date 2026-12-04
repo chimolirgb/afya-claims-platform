@@ -1,0 +1,8 @@
+---
+common_timezone: Africa/Nairobi
+common_allowed_tcp_ports:
+  - "22"
+  - "80"
+# Rebooting production during an automated deploy causes downtime, so it is
+# opt-in. Enable it for disposable or test machines, or in a maintenance window.
+common_reboot_allowed: false

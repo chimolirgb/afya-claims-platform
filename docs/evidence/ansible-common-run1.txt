@@ -1,0 +1,33 @@
+
+PLAY [Configure Afya Claims web servers] ***************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [afya-kvm]
+
+TASK [common : Update the package cache and apply pending upgrades] ************
+changed: [afya-kvm]
+
+TASK [common : Install baseline packages] **************************************
+ok: [afya-kvm]
+
+TASK [common : Enable automatic security updates] ******************************
+ok: [afya-kvm]
+
+TASK [common : Set the timezone] ***********************************************
+changed: [afya-kvm]
+
+TASK [common : Harden the SSH server] ******************************************
+changed: [afya-kvm]
+
+TASK [common : Allow required inbound TCP ports through the host firewall] *****
+changed: [afya-kvm] => (item=22)
+changed: [afya-kvm] => (item=80)
+
+TASK [common : Deny all other inbound traffic and enable the firewall] *********
+changed: [afya-kvm]
+
+RUNNING HANDLER [common : Restart ssh] *****************************************
+changed: [afya-kvm]
+
+PLAY RECAP *********************************************************************
+afya-kvm                   : ok=9    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
