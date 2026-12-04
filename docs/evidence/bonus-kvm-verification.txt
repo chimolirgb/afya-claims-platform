@@ -3,32 +3,42 @@ Name:           afya-kvm
 State:          running
 CPU(s):         2
 Max memory:     2097152 KiB
-Autostart:      disable
 
-## Host: network
+## Host: network (DHCP lease)
  Name       MAC address          Protocol     Address
 -------------------------------------------------------------------------------
  vnet0      52:54:00:1c:c2:bd    ipv4         192.168.122.207/24
 
 
+## Host: network via guest agent
+ Name       MAC address          Protocol     Address
+ lo         00:00:00:00:00:00    ipv4         127.0.0.1/8
+ enp1s0     52:54:00:1c:c2:bd    ipv4         192.168.122.207/24
+
 ## Host: thin-provisioned copy-on-write disk
-qemu-img: Could not open '/var/lib/libvirt/images/afya-kvm.qcow2': Failed to get shared "write" lock
-Is another process using the image [/var/lib/libvirt/images/afya-kvm.qcow2]?
+image: /var/lib/libvirt/images/afya-kvm.qcow2
+virtual size: 20 GiB (21474836480 bytes)
+disk size: 463 MiB
+backing file: /var/lib/libvirt/images/noble-server-cloudimg-amd64.img
+image: /var/lib/libvirt/images/noble-server-cloudimg-amd64.img
+virtual size: 3.5 GiB (3758096384 bytes)
+disk size: 593 MiB
 
 ## Guest (over SSH)
+status: done
  Static hostname: afya-kvm
   Virtualization: kvm
 Operating System: Ubuntu 24.04.5 LTS
 2
                total        used        free      shared  buff/cache   available
-Mem:           1.9Gi       351Mi       1.2Gi       1.1Mi       545Mi       1.6Gi
+Mem:           1.9Gi       345Mi       1.1Gi       1.1Mi       625Mi       1.6Gi
 NAME     SIZE TYPE
 vda       20G disk
 ├─vda1    19G part
 ├─vda14    4M part
 ├─vda15  106M part
 └─vda16  913M part
-inactive
+active
 
 ## Password SSH is refused
 devops@192.168.122.207: Permission denied (publickey).
