@@ -1,0 +1,9 @@
+/                  200
+/app/              200
+/app/api/claims/   200
+/healthz           200
+/metrics           404
+SERVICE   STATUS
+db        Up About a minute (healthy)
+web       Up 58 seconds (healthy)
+600 root /opt/afya-claims/.env

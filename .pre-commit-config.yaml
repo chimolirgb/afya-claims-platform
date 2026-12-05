@@ -18,11 +18,25 @@ repos:
     hooks:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
+        # Ansible Vault files are AES-256 encrypted, so their ciphertext looks like
+        # high-entropy secrets. The local hook below guarantees they ARE encrypted.
+        exclude: (^|/)vault\.yml$
 
-  # Python lint + format (configured in app/pyproject.toml later)
+  # Python lint + format (configured in app/pyproject.toml)
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
     hooks:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
+
+  # Project-specific guardrails
+  - repo: local
+    hooks:
+      - id: ansible-vault-encrypted
+        name: ansible vault files are encrypted
+        language: system
+        files: (^|/)vault\.yml$
+        entry: >-
+          bash -c 'for f in "$@"; do head -n1 "$f" | grep -q "^\$ANSIBLE_VAULT;" ||
+          { echo "NOT ENCRYPTED: $f"; exit 1; }; done' --

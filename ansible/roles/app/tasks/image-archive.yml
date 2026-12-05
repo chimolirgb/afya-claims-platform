@@ -1,0 +1,46 @@
+---
+# Local test VM only: build on the control machine, copy the image, load it.
+# Uses the Docker CLI directly; no Python Docker SDK needed on either side.
+- name: Check whether the image exists on the control machine
+  ansible.builtin.command: docker image inspect {{ app_image }}
+  delegate_to: localhost
+  become: false
+  run_once: true
+  register: app_local_image
+  changed_when: false
+  failed_when: false
+
+- name: Build the image on the control machine
+  ansible.builtin.command: docker build -t {{ app_image }} {{ playbook_dir }}/..
+  delegate_to: localhost
+  become: false
+  run_once: true
+  when: app_local_image.rc != 0
+  changed_when: true
+
+- name: Export the image to an archive on the control machine
+  ansible.builtin.command: docker save -o /tmp/afya-claims-{{ app_image_tag }}.tar {{ app_image }}
+  args:
+    creates: /tmp/afya-claims-{{ app_image_tag }}.tar # one archive per commit
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Copy the image archive to the server
+  ansible.builtin.copy:
+    src: /tmp/afya-claims-{{ app_image_tag }}.tar
+    dest: "{{ app_deploy_dir }}/image-{{ app_image_tag }}.tar"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Check whether the image is already loaded on the server
+  ansible.builtin.command: docker image inspect {{ app_image }}
+  register: app_remote_image
+  changed_when: false
+  failed_when: false
+
+- name: Load the image on the server
+  ansible.builtin.command: docker load -i {{ app_deploy_dir }}/image-{{ app_image_tag }}.tar
+  when: app_remote_image.rc != 0
+  changed_when: true

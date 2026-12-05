@@ -1,0 +1,132 @@
+
+PLAY [Configure Afya Claims web servers] ***************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [afya-kvm]
+
+TASK [common : Update the package cache and apply pending upgrades] ************
+ok: [afya-kvm]
+
+TASK [common : Install baseline packages] **************************************
+ok: [afya-kvm]
+
+TASK [common : Enable automatic security updates] ******************************
+ok: [afya-kvm]
+
+TASK [common : Set the timezone] ***********************************************
+ok: [afya-kvm]
+
+TASK [common : Harden the SSH server] ******************************************
+ok: [afya-kvm]
+
+TASK [common : Allow required inbound TCP ports through the host firewall] *****
+ok: [afya-kvm] => (item=22)
+ok: [afya-kvm] => (item=80)
+
+TASK [common : Deny all other inbound traffic and enable the firewall] *********
+ok: [afya-kvm]
+
+TASK [common : Check whether upgrades require a reboot] ************************
+ok: [afya-kvm]
+
+TASK [common : Reboot to load the upgraded kernel and libraries] ***************
+skipping: [afya-kvm]
+
+TASK [common : Warn when a reboot is pending but not allowed] ******************
+skipping: [afya-kvm]
+
+TASK [docker : Remove distribution container packages that conflict with Docker CE] ***
+ok: [afya-kvm]
+
+TASK [docker : Install prerequisites for verifying the repository key] *********
+ok: [afya-kvm]
+
+TASK [docker : Create the apt keyring directory] *******************************
+ok: [afya-kvm]
+
+TASK [docker : Download Docker's repository signing key] ***********************
+ok: [afya-kvm]
+
+TASK [docker : Read the downloaded key's fingerprint] **************************
+ok: [afya-kvm]
+
+TASK [docker : Refuse to continue unless the key is Docker's published key] ****
+ok: [afya-kvm]
+
+TASK [docker : Add Docker's apt repository, trusted only with that key] ********
+ok: [afya-kvm]
+
+TASK [docker : Install Docker Engine and the Compose plugin] *******************
+ok: [afya-kvm]
+
+TASK [docker : Configure the Docker daemon] ************************************
+ok: [afya-kvm]
+
+TASK [docker : Start Docker now and at boot] ***********************************
+ok: [afya-kvm]
+
+TASK [nginx : Install Nginx] ***************************************************
+ok: [afya-kvm]
+
+TASK [nginx : Hide the Nginx version in headers and error pages] ***************
+ok: [afya-kvm]
+
+TASK [nginx : Install shared proxy settings] ***********************************
+ok: [afya-kvm]
+
+TASK [nginx : Install the site configuration] **********************************
+ok: [afya-kvm]
+
+TASK [nginx : Enable the site] *************************************************
+ok: [afya-kvm]
+
+TASK [nginx : Disable the default site] ****************************************
+ok: [afya-kvm]
+
+TASK [nginx : Install the landing page if none exists (cloud-init creates it on GCP)] ***
+ok: [afya-kvm]
+
+TASK [nginx : Start Nginx now and at boot] *************************************
+ok: [afya-kvm]
+
+TASK [app : Refuse to deploy without strong application secrets] ***************
+ok: [afya-kvm]
+
+TASK [app : Create the deployment directory] ***********************************
+ok: [afya-kvm]
+
+TASK [app : Install the Compose file from the repository] **********************
+ok: [afya-kvm]
+
+TASK [app : Write the environment file] ****************************************
+ok: [afya-kvm]
+
+TASK [app : Check whether the image exists on the control machine] *************
+ok: [afya-kvm -> localhost]
+
+TASK [app : Build the image on the control machine] ****************************
+skipping: [afya-kvm]
+
+TASK [app : Export the image to an archive on the control machine] *************
+ok: [afya-kvm -> localhost]
+
+TASK [app : Copy the image archive to the server] ******************************
+ok: [afya-kvm]
+
+TASK [app : Check whether the image is already loaded on the server] ***********
+ok: [afya-kvm]
+
+TASK [app : Load the image on the server] **************************************
+skipping: [afya-kvm]
+
+TASK [app : Start or update the stack] *****************************************
+ok: [afya-kvm]
+
+TASK [app : Wait until the app reports healthy] ********************************
+ok: [afya-kvm]
+
+TASK [app : Check the app end to end through Nginx] ****************************
+ok: [afya-kvm]
+
+PLAY RECAP *********************************************************************
+afya-kvm                   : ok=38   changed=0    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0
