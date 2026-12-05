@@ -1,0 +1,60 @@
+---
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Hide the Nginx version in headers and error pages
+  ansible.builtin.copy:
+    dest: /etc/nginx/conf.d/security.conf
+    content: "server_tokens off;\n"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Install shared proxy settings
+  ansible.builtin.template:
+    src: afya-proxy.conf.j2
+    dest: /etc/nginx/snippets/afya-proxy.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Install the site configuration
+  ansible.builtin.template:
+    src: afya-claims.conf.j2
+    dest: /etc/nginx/sites-available/{{ nginx_site_name }}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable the site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/{{ nginx_site_name }}
+    dest: /etc/nginx/sites-enabled/{{ nginx_site_name }}
+    state: link
+  notify: Reload nginx
+
+- name: Disable the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Install the landing page if none exists (cloud-init creates it on GCP)
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+    force: false # never overwrite an existing page
+
+- name: Start Nginx now and at boot
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: started
+    enabled: true

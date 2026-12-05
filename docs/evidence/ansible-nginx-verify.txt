@@ -1,0 +1,8 @@
+/          200
+/app/      502
+/healthz   502
+/metrics   404
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: same-origin

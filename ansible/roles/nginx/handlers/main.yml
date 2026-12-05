@@ -1,0 +1,14 @@
+---
+# Handlers run in the order defined: the configuration is tested first, and a
+# broken configuration stops the play before the reload (the running Nginx
+# keeps serving the last good configuration).
+- name: Test nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: Reload nginx
+
+- name: Reload nginx configuration
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: reloaded
+  listen: Reload nginx

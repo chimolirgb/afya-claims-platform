@@ -1,0 +1,4 @@
+---
+nginx_upstream_port: "{{ app_host_port }}"
+nginx_site_name: afya-claims
+nginx_client_max_body_size: 2m
