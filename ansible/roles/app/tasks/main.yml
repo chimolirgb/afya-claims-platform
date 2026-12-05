@@ -1,0 +1,67 @@
+---
+- name: Refuse to deploy without strong application secrets
+  ansible.builtin.assert:
+    that:
+      - app_django_secret_key | default('') | length >= 50
+      - app_postgres_password | default('') | length >= 16
+    fail_msg: app_django_secret_key (>= 50 chars) and app_postgres_password (>= 16 chars) must be set.
+    quiet: true
+
+- name: Create the deployment directory
+  ansible.builtin.file:
+    path: "{{ app_deploy_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Install the Compose file from the repository
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../docker-compose.yml"
+    dest: "{{ app_deploy_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Write the environment file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_deploy_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true # the file holds secrets: keep them out of Ansible's output
+
+- name: Deliver the image as an archive
+  ansible.builtin.import_tasks: image-archive.yml
+  when: app_image_delivery == 'archive'
+
+- name: Start or update the stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_deploy_dir }}"
+    state: present
+    build: never # servers never build; they run images built and tested elsewhere
+    pull: missing # only images not already present (e.g. postgres); the app image is pre-loaded or pulled
+    remove_orphans: true
+  register: app_compose
+  # The one-shot migrate service runs again on every deploy, by design: it is a
+  # no-op when there are no new migrations. Report a change only if anything else
+  # (image, environment, containers) actually changed.
+  changed_when: >-
+    app_compose.actions | default([])
+    | rejectattr('id', 'search', '-migrate-')
+    | list | length > 0
+
+- name: Wait until the app reports healthy
+  ansible.builtin.uri:
+    url: http://127.0.0.1:{{ app_host_port }}/healthz
+    status_code: 200
+  register: app_health
+  until: app_health.status == 200
+  retries: 12
+  delay: 5
+
+- name: Check the app end to end through Nginx
+  ansible.builtin.uri:
+    url: http://127.0.0.1/app/
+    status_code: 200

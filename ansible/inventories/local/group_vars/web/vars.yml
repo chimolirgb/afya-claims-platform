@@ -1,0 +1,8 @@
+---
+# The local KVM VM is disposable: it may reboot whenever upgrades require it.
+common_reboot_allowed: true
+
+app_image_delivery: archive
+# Secrets come from the encrypted vault file next to this one.
+app_django_secret_key: "{{ vault_django_secret_key }}"
+app_postgres_password: "{{ vault_postgres_password }}"
