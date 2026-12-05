@@ -38,3 +38,4 @@ crash.log
 .vscode/
 .idea/
 .DS_Store
+.ansible/

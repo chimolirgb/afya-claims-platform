@@ -1,0 +1,43 @@
+# Managed by Ansible (role: nginx). Manual edits will be overwritten.
+
+upstream afya_app {
+    server 127.0.0.1:{{ nginx_upstream_port }};
+    keepalive 16;  # reuse connections to gunicorn
+}
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    root /var/www/html;
+    index index.html;
+    client_max_body_size {{ nginx_client_max_body_size }};
+
+    # Landing page and other static files. Security headers are added here only:
+    # Django already sets them on proxied responses (no duplicate headers).
+    location / {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "same-origin" always;
+        try_files $uri $uri/ =404;
+    }
+
+    # The Django application.
+    location /app/ {
+        proxy_pass http://afya_app;
+        include /etc/nginx/snippets/afya-proxy.conf;
+    }
+
+    # Health check for uptime probes and the CI smoke test.
+    location = /healthz {
+        access_log off;  # probes every few seconds would flood the log
+        proxy_pass http://afya_app;
+        include /etc/nginx/snippets/afya-proxy.conf;
+    }
+
+    # Prometheus metrics are internal only (scraped on 127.0.0.1:{{ nginx_upstream_port }}).
+    location = /metrics {
+        return 404;
+    }
+}

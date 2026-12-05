@@ -1,0 +1,3 @@
+---
+# Shared by several roles (nginx proxies to it; the app role publishes on it).
+app_host_port: 8001
