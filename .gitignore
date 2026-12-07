@@ -39,3 +39,6 @@ crash.log
 .idea/
 .DS_Store
 .ansible/
+
+# Saved Terraform plans (can contain plaintext values)
+tfplan
