@@ -2,7 +2,7 @@
 # Afya Claims Hub: production image (gunicorn + Django), non-root, read-only friendly.
 
 # ---- Stage 1: install pinned, hash-verified dependencies into a virtualenv ----
-FROM python:3.12-slim-trixie AS builder
+FROM python:3.15-slim-trixie AS builder
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 RUN python -m venv /opt/venv
@@ -10,7 +10,7 @@ COPY app/requirements.txt /tmp/requirements.txt
 RUN /opt/venv/bin/pip install --require-hashes -r /tmp/requirements.txt
 
 # ---- Stage 2: runtime (no pip cache, no requirements files, no build leftovers) ----
-FROM python:3.12-slim-trixie AS runtime
+FROM python:3.15-slim-trixie AS runtime
 LABEL org.opencontainers.image.title="afya-claims" \
       org.opencontainers.image.source="https://github.com/chimolirgb/afya-claims-platform"
 ENV PATH="/opt/venv/bin:$PATH" \
