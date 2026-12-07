@@ -40,3 +40,9 @@ variable "admin_ssh_cidrs" {
     error_message = "Opening SSH to the whole internet (0.0.0.0/0) is not allowed."
   }
 }
+
+variable "admin_members" {
+  description = "Identities allowed to SSH via IAP with sudo, e.g. [\"user:alice@example.com\"]."
+  type        = list(string)
+  default     = []
+}
