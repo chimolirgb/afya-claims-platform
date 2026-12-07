@@ -8,9 +8,9 @@ asgiref==3.13.0 \
     --hash=sha256:034cc8cbf72d00553b4be256703ac545120b4e50af13b49dec99da899aeeecb4 \
     --hash=sha256:f9596a2434512686473d50f96ff6207fbba49ae1a785dfac614df4aeb085674d
     # via django
-django==5.2.20 \
-    --hash=sha256:37a2895b4039ad388ffc8fb62603aba497b0c2fe884eb40ead3e8ad7a3ccad57 \
-    --hash=sha256:3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0
+django==6.0.11 \
+    --hash=sha256:409d1ecf060c390f3538f782bfdd89c459152f477b530eb0285d1e73d17561ed \
+    --hash=sha256:54959d52de552eca94266c7d1ca5eff780245457432b0e8c4b26d43637bbc04e
     # via
     #   -r requirements.in
     #   django-prometheus
