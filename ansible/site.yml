@@ -8,3 +8,4 @@
     - docker
     - nginx
     - app
+    - monitoring
