@@ -11,6 +11,8 @@ locals {
     "iam.googleapis.com",               # service accounts
     "monitoring.googleapis.com",        # VM status checks; Task 7 metrics
     "networkmanagement.googleapis.com", # connectivity tests (SSH troubleshooting)
+    "sts.googleapis.com",               # Workload Identity Federation token exchange (Task 6)
+    "iamcredentials.googleapis.com",    # short-lived service account tokens for CI (Task 6)
   ]
 }
 
