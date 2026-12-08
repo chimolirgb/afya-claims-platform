@@ -2,4 +2,4 @@
 -c requirements.txt
 pytest>=8
 pytest-django>=4.9
-pytest-env>=1.1            # sets test-only environment variables before Django loads
+pytest-env>=1.9.0            # sets test-only environment variables before Django loads
