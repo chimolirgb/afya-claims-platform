@@ -1,0 +1,105 @@
+---
+- name: Require a Grafana admin password
+  ansible.builtin.assert:
+    that: monitoring_grafana_admin_password | length >= 16
+    fail_msg: Set vault_grafana_admin_password (16+ characters) in the vault.
+    quiet: true
+
+- name: Create the monitoring directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ monitoring_dir }}"
+    - "{{ monitoring_dir }}/grafana/provisioning/datasources"
+    - "{{ monitoring_dir }}/grafana/provisioning/dashboards"
+    - "{{ monitoring_dir }}/grafana/dashboards"
+
+- name: Install the Prometheus configuration
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ monitoring_dir }}/prometheus.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart monitoring stack
+
+- name: Install the alert rules (checked with promtool before use)
+  ansible.builtin.copy:
+    src: alert-rules.yml
+    dest: "{{ monitoring_dir }}/alert-rules.yml"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: docker run --rm --user 0 -v %s:/rules.yml:ro --entrypoint promtool {{ monitoring_images.prometheus }} check rules /rules.yml
+  notify: Restart monitoring stack
+
+- name: Install the Alertmanager configuration (checked with amtool before use)
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ monitoring_dir }}/alertmanager.yml"
+    owner: "65534"
+    group: "65534"
+    mode: "0400"
+    validate: docker run --rm --user 0 -v %s:/am.yml:ro --entrypoint amtool {{ monitoring_images.alertmanager }} check-config /am.yml
+  diff: false
+  no_log: true # contains the webhook URL
+  notify: Restart monitoring stack
+
+- name: Install blackbox and Grafana provisioning files
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ monitoring_dir }}/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: blackbox.yml, dest: blackbox.yml }
+    - { src: grafana/datasource.yml, dest: grafana/provisioning/datasources/prometheus.yml }
+    - { src: grafana/dashboards.yml, dest: grafana/provisioning/dashboards/afya.yml }
+    - { src: grafana/afya-overview.json, dest: grafana/dashboards/afya-overview.json }
+  notify: Restart monitoring stack
+
+- name: Write the monitoring secrets
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ monitoring_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart monitoring stack
+
+- name: Install the Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ monitoring_dir }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Start or update the monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_dir }}"
+    state: present
+    pull: missing
+    remove_orphans: true
+
+- name: Apply pending configuration changes now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait until every scrape target is up
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9090/api/v1/targets?state=active
+    return_content: true
+  register: monitoring_targets
+  until: >-
+    monitoring_targets.json is defined
+    and monitoring_targets.json.data.activeTargets | length > 0
+    and monitoring_targets.json.data.activeTargets | rejectattr('health', 'equalto', 'up') | list | length == 0
+  retries: 12
+  delay: 10
+  changed_when: false

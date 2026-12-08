@@ -24,3 +24,7 @@ app_registry_host: africa-south1-docker.pkg.dev
 app_image_repository: "{{ app_registry_host }}/{{ gcp_project }}/afya/afya-claims"
 app_django_secret_key: "{{ vault_django_secret_key }}"
 app_postgres_password: "{{ vault_postgres_password }}"
+
+# Monitoring (role: monitoring). The webhook is optional until it is in the vault.
+monitoring_grafana_admin_password: "{{ vault_grafana_admin_password }}"
+monitoring_alert_discord_webhook: "{{ vault_alert_discord_webhook | default('') }}"

@@ -1,0 +1,22 @@
+# Managed by Ansible (role: monitoring). May contain a webhook URL: mode 0400.
+route:
+  receiver: {{ 'discord' if monitoring_alert_discord_webhook else 'ui-only' }}
+  group_by: [alertname, severity]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: ui-only
+{% if monitoring_alert_discord_webhook %}
+  - name: discord
+    discord_configs:
+      - webhook_url: "{{ monitoring_alert_discord_webhook }}"
+        send_resolved: true
+{% endif %}
+
+# A critical alert silences the warning version of the same problem.
+inhibit_rules:
+  - source_matchers: ['severity="critical"']
+    target_matchers: ['severity="warning"']
+    equal: [instance]
