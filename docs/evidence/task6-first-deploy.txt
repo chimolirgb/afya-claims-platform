@@ -1,0 +1,32 @@
++ gh run view 47992798378
+
+✓ main Deploy · 47992798378
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Build, push, deploy, verify in 2m43s (ID 147228830129)
+
+For more information about the job, try: gh run view --job=147228830129
+View this run on GitHub: https://github.com/chimolirgb/afya-claims-platform/actions/runs/47992798378
++ gcloud artifacts docker images list africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya --include-tags '--format=table(tags,createTime)'
+Listing items under project virtual-silo-466315-b2, location africa-south1, repository afya.
+
+TAGS                                      CREATE_TIME
+abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b  2026-12-08T08:16:41
+04058c1045071de58002fdd1a5858aeb38fdeb5e  2026-12-08T08:04:36
++ gcloud storage ls gs://virtual-silo-466315-b2-artifacts/releases/
+gs://virtual-silo-466315-b2-artifacts/releases/abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b.json
+gs://virtual-silo-466315-b2-artifacts/releases/current
++ gcloud storage cat gs://virtual-silo-466315-b2-artifacts/releases/current
+abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b+ echo
+
++ gcloud storage cat gs://virtual-silo-466315-b2-artifacts/releases/abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b.json
+{"sha":"abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b","previous":"04058c1045071de58002fdd1a5858aeb38fdeb5e","image":"africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya/afya-claims:abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b","run":"https://github.com/chimolirgb/afya-claims-platform/actions/runs/47992798378","deployed_at":"2026-12-08T05:17:44Z"}  # pragma: allowlist secret  (git commit SHAs, public)
++ gcloud compute ssh afya-web-1 --zone africa-south1-a --tunnel-through-iap --command 'sudo docker ps --format "{{.Names}}  {{.Image}}  {{.Status}}"'
+Using private SSH key [/home/user/.ssh/google_compute_engine] to log in.
+WARNING:
+
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+afya-claims-web-1  africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya/afya-claims:abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b  Up 2 minutes (healthy)
+afya-claims-db-1  postgres:16-alpine  Up 16 hours (healthy)
