@@ -4,3 +4,6 @@ project_id = "your-project-id"
 # Optional: your public IP for direct SSH in addition to IAP, e.g. ["203.0.113.7/32"].
 # Find it with: curl -s https://checkip.amazonaws.com
 admin_ssh_cidrs = []
+
+# Identities allowed to SSH via IAP with sudo.
+admin_members = ["user:you@example.com"]

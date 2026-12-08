@@ -1,0 +1,113 @@
+name: Deploy
+
+on:
+  # main only accepts PRs whose required checks passed on an up-to-date branch,
+  # so every commit that lands here has been tested.
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_sha:
+        description: "Existing image SHA to redeploy (manual rollback). Empty = build this commit."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # mint the GitHub OIDC token exchanged for short-lived GCP credentials
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false # never kill a deploy halfway; queue the next one
+
+env:
+  REGION: africa-south1
+  IMAGE: africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya/afya-claims
+  RELEASES: gs://virtual-silo-466315-b2-artifacts/releases
+  PUBLIC_URL: http://34.35.129.146
+
+jobs:
+  deploy:
+    name: Build, push, deploy, verify
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Authenticate to Google Cloud (keyless)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Choose the release
+        id: target
+        env:
+          INPUT_SHA: ${{ inputs.image_sha || '' }}
+        run: echo "sha=${INPUT_SHA:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build, scan and push the image
+        if: ${{ (inputs.image_sha || '') == '' }}
+        run: |
+          set -euo pipefail
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE:$GITHUB_SHA" .
+          # Never publish an image with fixable HIGH/CRITICAL vulnerabilities.
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$IMAGE:$GITHUB_SHA"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Remember what is live now (rollback target)
+        id: previous
+        run: echo "sha=$(gcloud storage cat "$RELEASES/current" 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Ansible and an expiring SSH identity
+        env:
+          VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          pipx install ansible-core
+          ansible-galaxy collection install -r ansible/requirements.yml
+          # Throwaway key, registered with OS Login for 30 minutes only.
+          mkdir -p ~/.ssh && ssh-keygen -t ed25519 -N '' -q -f ~/.ssh/google_compute_engine
+          gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub --ttl 30m >/dev/null
+          echo "GCP_OSLOGIN_USER=$(gcloud compute os-login describe-profile --format='value(posixAccounts[0].username)')" >> "$GITHUB_ENV"
+          umask 077 && printf '%s' "$VAULT_PASSWORD" > "$RUNNER_TEMP/vault-pass"
+
+      - name: Deploy
+        id: deploy
+        working-directory: ansible
+        run: >-
+          ansible-playbook -i inventories/gcp/hosts.yml deploy.yml
+          --vault-password-file "$RUNNER_TEMP/vault-pass"
+          -e app_image_tag=${{ steps.target.outputs.sha }}
+
+      - name: Smoke test from the internet
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf -o /dev/null "$PUBLIC_URL/healthz" && curl -sf -o /dev/null "$PUBLIC_URL/app/"; then
+              echo "healthy after $i attempt(s)"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::smoke test failed"; exit 1
+
+      - name: Record the release
+        run: |
+          set -euo pipefail
+          printf '{"sha":"%s","previous":"%s","image":"%s","run":"%s/%s/actions/runs/%s","deployed_at":"%s"}\n' \
+            "${{ steps.target.outputs.sha }}" "${{ steps.previous.outputs.sha }}" "$IMAGE:${{ steps.target.outputs.sha }}" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" > release.json
+          gcloud storage cp release.json "$RELEASES/${{ steps.target.outputs.sha }}.json"
+          printf '%s' "${{ steps.target.outputs.sha }}" | gcloud storage cp - "$RELEASES/current"
+
+      - name: Roll back to the previous release
+        if: ${{ failure() && steps.deploy.outcome != 'skipped' && steps.previous.outputs.sha != '' && steps.previous.outputs.sha != steps.target.outputs.sha }}
+        working-directory: ansible
+        run: >-
+          ansible-playbook -i inventories/gcp/hosts.yml deploy.yml
+          --vault-password-file "$RUNNER_TEMP/vault-pass"
+          -e app_image_tag=${{ steps.previous.outputs.sha }}

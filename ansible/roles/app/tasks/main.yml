@@ -36,6 +36,10 @@
   ansible.builtin.import_tasks: image-archive.yml
   when: app_image_delivery == 'archive'
 
+- name: Authenticate to the image registry
+  ansible.builtin.import_tasks: image-registry.yml
+  when: app_image_delivery == 'registry'
+
 - name: Start or update the stack
   community.docker.docker_compose_v2:
     project_src: "{{ app_deploy_dir }}"
