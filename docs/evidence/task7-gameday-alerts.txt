@@ -1,0 +1,4 @@
+DatabaseDown     127.0.0.1:9187                             firing 10:43:36 -> 10:49:51
+HighErrorRate                                               firing 10:43:51 -> 10:54:36
+SiteDown         http://34.35.129.146/app/                  firing 10:44:36 -> 10:49:51
+SiteDown         http://34.35.129.146/healthz               firing 10:44:51 -> 10:50:06

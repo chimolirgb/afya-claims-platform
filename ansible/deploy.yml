@@ -1,0 +1,8 @@
+---
+# Release playbook: ships a new image and nothing else. Server configuration
+# (packages, Docker, firewall, Nginx) is site.yml's job, run deliberately.
+- name: Deploy the application
+  hosts: web
+  become: true
+  roles:
+    - app

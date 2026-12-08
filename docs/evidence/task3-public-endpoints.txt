@@ -1,0 +1,5 @@
+/              200
+/app/          200
+/healthz       200
+/app/admin/    302
+/metrics       404

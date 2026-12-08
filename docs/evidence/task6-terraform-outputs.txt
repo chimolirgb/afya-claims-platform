@@ -1,0 +1,10 @@
+artifacts_bucket = "virtual-silo-466315-b2-artifacts"
+assets_bucket = "virtual-silo-466315-b2-assets"
+deployer_email = "afya-deployer@virtual-silo-466315-b2.iam.gserviceaccount.com"
+instance_name = "afya-web-1"
+registry_url = "africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya"
+ssh_command = "gcloud compute ssh afya-web-1 --zone africa-south1-a --project virtual-silo-466315-b2 --tunnel-through-iap"
+vm_service_account = "afya-vm@virtual-silo-466315-b2.iam.gserviceaccount.com"
+web_ip = "34.35.129.146"
+web_url = "http://34.35.129.146/"
+workload_identity_provider = "projects/733962348607/locations/global/workloadIdentityPools/github/providers/github-oidc"  # pragma: allowlist secret  (public resource name, not a credential)

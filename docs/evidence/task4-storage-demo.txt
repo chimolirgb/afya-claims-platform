@@ -1,0 +1,55 @@
++ gcloud storage cp /tmp/facilities.csv gs://virtual-silo-466315-b2-assets/reference/facilities.csv
+Copying file:///tmp/facilities.csv to gs://virtual-silo-466315-b2-assets/reference/facilities.csv
+
+................
++ gcloud storage ls -l gs://virtual-silo-466315-b2-assets/reference/
+       113  2026-12-07T12:49:04Z  gs://virtual-silo-466315-b2-assets/reference/facilities.csv
+TOTAL: 1 objects, 113 bytes (113.00B)
++ gcloud storage buckets describe gs://virtual-silo-466315-b2-assets '--format=yaml(public_access_prevention,uniform_bucket_level_access,versioning_enabled)'
+public_access_prevention: enforced
+uniform_bucket_level_access: true
+versioning_enabled: true
++ gcloud storage buckets get-iam-policy gs://virtual-silo-466315-b2-assets --format=yaml
+bindings:
+- members:
+  - projectEditor:virtual-silo-466315-b2
+  - projectOwner:virtual-silo-466315-b2
+  role: roles/storage.legacyBucketOwner
+- members:
+  - projectViewer:virtual-silo-466315-b2
+  role: roles/storage.legacyBucketReader
+- members:
+  - projectEditor:virtual-silo-466315-b2
+  - projectOwner:virtual-silo-466315-b2
+  role: roles/storage.legacyObjectOwner
+- members:
+  - projectViewer:virtual-silo-466315-b2
+  role: roles/storage.legacyObjectReader
+- members:
+  - serviceAccount:afya-vm@virtual-silo-466315-b2.iam.gserviceaccount.com
+  role: roles/storage.objectViewer
+etag: CAI=
++ curl -s -o /dev/null -w 'anonymous HTTP %{http_code}\n' https://storage.googleapis.com/virtual-silo-466315-b2-assets/reference/facilities.csv
+anonymous HTTP 403
++ gcloud storage cp gs://virtual-silo-466315-b2-assets/reference/facilities.csv /tmp/facilities.downloaded.csv
+Copying gs://virtual-silo-466315-b2-assets/reference/facilities.csv to file:///tmp/facilities.downloaded.csv
+
+........
++ sha256sum /tmp/facilities.csv /tmp/facilities.downloaded.csv
+ce3a91278814ffc969850888f6d591dd823efa2ac5569269d422a29b2d3be84f  /tmp/facilities.csv
+ce3a91278814ffc969850888f6d591dd823efa2ac5569269d422a29b2d3be84f  /tmp/facilities.downloaded.csv
++ gcloud compute ssh afya-web-1 --zone africa-south1-a --tunnel-through-iap --command 'gcloud storage cat gs://virtual-silo-466315-b2-assets/reference/facilities.csv; echo test | gcloud storage cp - gs://virtual-silo-466315-b2-assets/reference/vm-write-test.txt && echo '\''UNEXPECTED: write allowed'\'' || echo '\''EXPECTED: write denied (objectViewer only)'\'''
+Using private SSH key [/home/user/.ssh/google_compute_engine] to log in.
+WARNING:
+
+To increase the performance of the tunnel, consider installing NumPy. For instructions,
+please see https://cloud.google.com/iap/docs/using-tcp-forwarding#increasing_the_tcp_upload_bandwidth
+
+facility,county,keph_level
+Kenyatta National Hospital,Nairobi,6
+Moi Teaching and Referral Hospital,Uasin Gishu,6
+Copying file://- to gs://virtual-silo-466315-b2-assets/reference/vm-write-test.txt
+
+.failed.
+ERROR: (gcloud.storage.cp) [afya-vm@virtual-silo-466315-b2.iam.gserviceaccount.com] does not have permission to access b instance [virtual-silo-466315-b2-assets] (or it may not exist): afya-vm@virtual-silo-466315-b2.iam.gserviceaccount.com does not have storage.objects.create access to the Google Cloud Storage object. Permission 'storage.objects.create' denied on resource '//storage.googleapis.com/projects/_/buckets/virtual-silo-466315-b2-assets/objects/reference/vm-write-test.txt' (or it may not exist). This command is authenticated as afya-vm@virtual-silo-466315-b2.iam.gserviceaccount.com which is the active account specified by the [core/account] property.
+EXPECTED: write denied (objectViewer only)

@@ -40,3 +40,20 @@ variable "admin_ssh_cidrs" {
     error_message = "Opening SSH to the whole internet (0.0.0.0/0) is not allowed."
   }
 }
+
+variable "admin_members" {
+  description = "Identities allowed to SSH via IAP with sudo, e.g. [\"user:alice@example.com\"]."
+  type        = list(string)
+  default     = []
+}
+
+variable "github_repository" {
+  description = "owner/repo allowed to deploy via Workload Identity Federation."
+  type        = string
+  default     = "chimolirgb/afya-claims-platform"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", var.github_repository))
+    error_message = "Must be in owner/repo form."
+  }
+}

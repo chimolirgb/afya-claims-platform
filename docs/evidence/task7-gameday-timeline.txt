@@ -1,0 +1,2 @@
+10:42:11 T0: stopped database (docker stop afya-claims-db-1)
+10:49:34 Recovery: started database (docker start afya-claims-db-1)

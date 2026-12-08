@@ -58,3 +58,8 @@
     name: nginx
     state: started
     enabled: true
+
+# Make the new config live now: the app role's end-to-end check depends on it,
+# and notified handlers would otherwise wait until the end of the play.
+- name: Apply pending Nginx changes before dependent roles run
+  ansible.builtin.meta: flush_handlers

@@ -2,11 +2,12 @@
 app_deploy_dir: /opt/afya-claims
 app_image_repository: afya-claims
 # Images are tagged with the git commit they were built from: one commit, one image.
-app_image_tag: "{{ lookup('ansible.builtin.pipe', 'git rev-parse --short HEAD') }}"
+app_image_tag: "{{ lookup('ansible.builtin.pipe', 'git rev-parse HEAD') }}"
 app_image: "{{ app_image_repository }}:{{ app_image_tag }}"
 # archive: build on the control machine and copy the image over (local test VM).
 # registry: pull from Artifact Registry (GCP; added with the CI/CD pipeline).
 app_image_delivery: archive
+app_registry_host: ""
 app_public_host: "{{ ansible_host }}"
 app_gunicorn_workers: 3
 app_log_level: INFO

@@ -1,0 +1,2 @@
+africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya/afya-claims:04058c1045071de58002fdd1a5858aeb38fdeb5e
+africa-south1-docker.pkg.dev/virtual-silo-466315-b2/afya/afya-claims:abbc35b6bcd03a6e7f061e579a8343cfa8aa1f0b

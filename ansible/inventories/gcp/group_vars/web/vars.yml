@@ -1,0 +1,30 @@
+---
+gcp_project: virtual-silo-466315-b2
+gcp_zone: africa-south1-a
+
+# SSH only through Identity-Aware Proxy + OS Login: same path as manual access,
+# no public port 22. CI overrides the user via GCP_OSLOGIN_USER (Task 6).
+ansible_user: "{{ lookup('env', 'GCP_OSLOGIN_USER') | default('chimolilucy_gmail_com', true) }}"
+ansible_ssh_private_key_file: ~/.ssh/google_compute_engine
+ansible_ssh_common_args: >-
+  -o ProxyCommand="gcloud compute start-iap-tunnel %h 22 --listen-on-stdin
+  --project={{ gcp_project }} --zone={{ gcp_zone }} --verbosity=warning"
+  -o StrictHostKeyChecking=accept-new
+
+# Production does not reboot itself mid-run; reboots are a scheduled operation.
+common_reboot_allowed: false
+
+# Images are built once by CI, pushed to Artifact Registry and pulled by SHA.
+# Static external IP from Terraform (output web_ip). The VM only sees its internal
+# 10.x address, so the public host must be set explicitly for ALLOWED_HOSTS/CSRF.
+app_public_host: 34.35.129.146
+
+app_image_delivery: registry
+app_registry_host: africa-south1-docker.pkg.dev
+app_image_repository: "{{ app_registry_host }}/{{ gcp_project }}/afya/afya-claims"
+app_django_secret_key: "{{ vault_django_secret_key }}"
+app_postgres_password: "{{ vault_postgres_password }}"
+
+# Monitoring (role: monitoring). The webhook is optional until it is in the vault.
+monitoring_grafana_admin_password: "{{ vault_grafana_admin_password }}"
+monitoring_alert_discord_webhook: "{{ vault_alert_discord_webhook | default('') }}"
