@@ -14,11 +14,13 @@ ansible_ssh_common_args: >-
 # Production does not reboot itself mid-run; reboots are a scheduled operation.
 common_reboot_allowed: false
 
-# Interim delivery; Task 6 switches this to Artifact Registry.
+# Images are built once by CI, pushed to Artifact Registry and pulled by SHA.
 # Static external IP from Terraform (output web_ip). The VM only sees its internal
 # 10.x address, so the public host must be set explicitly for ALLOWED_HOSTS/CSRF.
 app_public_host: 34.35.129.146
 
-app_image_delivery: archive
+app_image_delivery: registry
+app_registry_host: africa-south1-docker.pkg.dev
+app_image_repository: "{{ app_registry_host }}/{{ gcp_project }}/afya/afya-claims"
 app_django_secret_key: "{{ vault_django_secret_key }}"
 app_postgres_password: "{{ vault_postgres_password }}"

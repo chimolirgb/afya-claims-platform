@@ -46,3 +46,14 @@ variable "admin_members" {
   type        = list(string)
   default     = []
 }
+
+variable "github_repository" {
+  description = "owner/repo allowed to deploy via Workload Identity Federation."
+  type        = string
+  default     = "chimolirgb/afya-claims-platform"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", var.github_repository))
+    error_message = "Must be in owner/repo form."
+  }
+}
