@@ -2,9 +2,9 @@
 
 ## Approach
 - Repository hygiene from the first commit: `.gitignore` (secrets, Terraform state, PDFs), `.gitattributes` (LF line endings) and pre-commit hooks for file checks and linting.
-- Secret scanning in two layers: detect-secrets locally and GitHub push protection on the server. [YOU: why two layers? one short phrase]
+- Secret scanning in two layers: detect-secrets locally and GitHub push protection on the server.
 - Protected `main` branch: changes only through pull requests, no force-push, no deletion, no bypass even for the admin.
-- Pull request flow: short-lived branches merged into `main`. [YOU: why not a staging branch? one phrase; it's in your ADR]
+- Pull request flow: short-lived branches merged into `main`.
 - Commit style: Conventional Commits, one logical change per commit, body explains why.
 
 

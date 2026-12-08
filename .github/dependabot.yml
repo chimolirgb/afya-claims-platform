@@ -1,4 +1,6 @@
 # Weekly pull requests for outdated or vulnerable dependencies. Each one runs CI.
+# Runtime and infrastructure majors are planned upgrades, not weekly PRs:
+# they are ignored here and tracked as deliberate work instead.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,11 +11,23 @@ updates:
     directory: /app
     schedule:
       interval: weekly
+    ignore:
+      # Django 5.2 is the LTS line; security patches (5.2.x) still arrive.
+      - dependency-name: django
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Moving to a new Python version (3.12 -> 3.x) is tested deliberately.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: terraform
     directory: /infra/terraform
     schedule:
       interval: weekly
+    ignore:
+      # Provider majors can change resource behaviour: upgrade with a reviewed plan.
+      - dependency-name: hashicorp/google
+        update-types: ["version-update:semver-major"]
