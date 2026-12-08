@@ -6,7 +6,7 @@
 - Non-root: the app runs as UID 10001 and cannot modify its own code.
 - Compose start-up order: database healthy → migrations complete → web starts.
 - Hardening: read-only filesystem, all Linux capabilities dropped, database not published to the host, web bound to 127.0.0.1.
-- [optional] Build once, promote many: the image will be tagged with the git SHA and promoted unchanged (Task 6).
+- Build once, deploy by SHA: images are tagged with the git commit SHA and deployed unchanged from Artifact Registry (implemented in Task 6).
 
 ## Challenges
 - Ports 5432–5434 and 8000 were already used by my other projects; I made host ports configurable (`DEV_DB_PORT`, `APP_PORT`) instead of stopping other services.
@@ -22,6 +22,6 @@
 - Django deployment audit: [task4-check-deploy.txt](../evidence/task4-check-deploy.txt)
 
 ## What I'd do next / in production
--TLS on Nginx and DJANGO_HTTPS=true
-Managed database (Cloud SQL) with automated backups
-Run migrations as a separate, approved pipeline step
+- TLS on Nginx and DJANGO_HTTPS=true
+- Managed database (Cloud SQL) with automated backups
+- Run migrations as a separate, approved pipeline step
