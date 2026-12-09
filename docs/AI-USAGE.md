@@ -6,7 +6,7 @@ Rules I followed:
 - I ran every command myself and read every file before committing it.
 - No credentials, tokens or keys were pasted into the AI tool.
 - Security rules, firewall rules and permissions were only applied once I could explain them.
-- Task write-ups, the incident report and the runbook are my own drafts; AI tidied the wording and suggested additions, which I reviewed. Where a document relies on AI-drafted notes (the runbook's diagnostic commands, the README), the table says so. The AI reflection is written by me without AI.
+- Task write-ups, the incident report and the runbook are my own drafts; AI tidied the wording and suggested additions, which I reviewed. Where a document relies on AI-drafted notes (the runbook's diagnostic commands, the README), the table says so. The AI reflection is written by me with AI help, declared here: AI tidied my wording, corrected attributions using facts from this log, formatted the document, and wrote the descriptions for questions 4 and 5 from facts in my evidence after I chose the examples. Question 6 is entirely my own.
 
 <!-- Add one row per task as you go. Be specific: what was generated, what you changed, what AI got wrong. -->
 
