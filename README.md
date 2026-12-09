@@ -107,6 +107,15 @@ pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 pytest
 ```
 
+## Repository conventions
+
+- **Trunk-based development:** short-lived branches → pull request → protected `main`. No direct pushes or force-pushes; every pull request must pass the required checks on an up-to-date branch.
+- **Conventional Commits:** `feat:`, `fix:`, `chore:`, `docs:`, `build:`, `ci:`, `test:`.
+- **Pre-commit hooks on every commit:** file hygiene, YAML validation, private-key and secret scanning (detect-secrets), Python lint and format (ruff), and a check that vault files are encrypted. Install with `pre-commit install`.
+- **No secrets in Git:** configuration comes from environment variables, and `.env.example` lists them with placeholder values only. Deployment secrets live in an encrypted Ansible vault.
+- **AI use is declared:** per task, in the [AI usage log](docs/AI-USAGE.md), with a [reflection](docs/AI-REFLECTION.md). Three early commits also carry an `Assisted-by: Claude (Anthropic)` trailer (`git log --grep "Assisted-by"`).
+- **Further documentation:** [architecture decisions](docs/decisions/), [design spec and plans](docs/superpowers/), [evidence](docs/evidence/).
+
 ## Known limitations and next steps
 
 - HTTP only: there is no domain name yet, so no TLS certificate. With a domain, Nginx would serve HTTPS and `DJANGO_HTTPS=true` would enable secure cookies and HSTS.
