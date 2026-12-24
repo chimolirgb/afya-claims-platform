@@ -31,9 +31,9 @@ pytest-django==4.14.0 \
     --hash=sha256:26787dd3f422cfbab8f55b80a776e2edea7a11092cb74e960bef1312515708ef \
     --hash=sha256:c533b08d89cc675efcd5398eea270b34547e35f9a3608e2c9748dd88428ea187
     # via -r requirements-dev.in
-pytest-env==1.9.0 \
-    --hash=sha256:bac832a14b567ea025be79bd982c64785156b2475a5e416b7f6f561576a6d2e7 \
-    --hash=sha256:f2796e8ec046074b90d97114246f511a3b70bd1611685f7d08d657eaa14b4669
+pytest-env==1.11.2 \
+    --hash=sha256:5f39891c1778f3e422df1585c93a6e7e7efed87007afa4a01b32e0a3b7c64bd5 \
+    --hash=sha256:c5f77ab5512351059ab8d49e163e13207ca31bb36355a07ae590cc813fdbe0ba
     # via -r requirements-dev.in
 python-dotenv==1.2.4 \
     --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc \
